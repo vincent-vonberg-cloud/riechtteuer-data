@@ -1,0 +1,39 @@
+{
+  "version": "d-20261218-1507",
+  "source_commit": "63ed036ef6db5689dc1a994990c81d7e4e56fe39",
+  "as_of": "2026-12-18T15:07:12.866Z",
+  "temporal_coverage": "2008/2026",
+  "counts": {
+    "perfumes": 48284,
+    "houses": 1478,
+    "lines": 2447,
+    "notes": 454,
+    "gtins": 16184,
+    "dupes": 29102,
+    "offers_latest": 84974,
+    "community": 167437,
+    "releases": 1492
+  },
+  "files": [
+    "community.csv",
+    "community.csv.gz",
+    "dupes.csv",
+    "dupes.csv.gz",
+    "gtins.csv",
+    "gtins.csv.gz",
+    "houses.csv",
+    "lines.csv",
+    "notes.csv",
+    "offers_latest.csv",
+    "offers_latest.csv.gz",
+    "perfumes.csv",
+    "perfumes.csv.gz",
+    "perfumes.jsonl",
+    "perfumes.jsonl.gz",
+    "releases.csv",
+    "CHANGELOG.md",
+    "datapackage.json",
+    "rows.json",
+    "schema.json"
+  ]
+}

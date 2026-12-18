@@ -1,0 +1,979 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$defs": {
+    "perfumes.jsonl": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "house": {
+          "type": "string"
+        },
+        "house_id": {
+          "type": "string"
+        },
+        "line": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "concentration": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "year": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "product_kind": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "gtins": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[0-9]{14}$"
+          }
+        },
+        "notes": {
+          "type": "object",
+          "properties": {
+            "top": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "name_de": {
+                    "type": "string"
+                  },
+                  "name_en": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "family": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "source_type": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "source_urls": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "format": "uri"
+                    }
+                  }
+                },
+                "required": [
+                  "name_de",
+                  "name_en",
+                  "family",
+                  "source_type",
+                  "source_urls"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "heart": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "name_de": {
+                    "type": "string"
+                  },
+                  "name_en": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "family": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "source_type": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "source_urls": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "format": "uri"
+                    }
+                  }
+                },
+                "required": [
+                  "name_de",
+                  "name_en",
+                  "family",
+                  "source_type",
+                  "source_urls"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "base": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "name_de": {
+                    "type": "string"
+                  },
+                  "name_en": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "family": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "source_type": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "source_urls": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "format": "uri"
+                    }
+                  }
+                },
+                "required": [
+                  "name_de",
+                  "name_en",
+                  "family",
+                  "source_type",
+                  "source_urls"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "unlayered": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "name_de": {
+                    "type": "string"
+                  },
+                  "name_en": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "family": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "source_type": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "source_urls": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "format": "uri"
+                    }
+                  }
+                },
+                "required": [
+                  "name_de",
+                  "name_en",
+                  "family",
+                  "source_type",
+                  "source_urls"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": [
+            "top",
+            "heart",
+            "base",
+            "unlayered"
+          ],
+          "additionalProperties": false
+        },
+        "note_gate": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "families": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "similar_to": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "score": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "source_count": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "score",
+              "source_count"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "url": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "uri"
+        },
+        "source_urls": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "format": "uri"
+          }
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "house",
+        "house_id",
+        "line",
+        "concentration",
+        "year",
+        "product_kind",
+        "gtins",
+        "notes",
+        "note_gate",
+        "families",
+        "similar_to",
+        "url",
+        "source_urls"
+      ],
+      "additionalProperties": false
+    },
+    "perfumes.csv": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "house": {
+          "type": "string"
+        },
+        "house_id": {
+          "type": "string"
+        },
+        "line": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "concentration": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "year": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "product_kind": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "gtins": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[0-9]{14}$"
+          }
+        },
+        "notes": {
+          "type": "object",
+          "properties": {
+            "top": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "name_de": {
+                    "type": "string"
+                  },
+                  "name_en": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "family": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "source_type": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "source_urls": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "format": "uri"
+                    }
+                  }
+                },
+                "required": [
+                  "name_de",
+                  "name_en",
+                  "family",
+                  "source_type",
+                  "source_urls"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "heart": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "name_de": {
+                    "type": "string"
+                  },
+                  "name_en": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "family": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "source_type": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "source_urls": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "format": "uri"
+                    }
+                  }
+                },
+                "required": [
+                  "name_de",
+                  "name_en",
+                  "family",
+                  "source_type",
+                  "source_urls"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "base": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "name_de": {
+                    "type": "string"
+                  },
+                  "name_en": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "family": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "source_type": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "source_urls": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "format": "uri"
+                    }
+                  }
+                },
+                "required": [
+                  "name_de",
+                  "name_en",
+                  "family",
+                  "source_type",
+                  "source_urls"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "unlayered": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "name_de": {
+                    "type": "string"
+                  },
+                  "name_en": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "family": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "source_type": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "source_urls": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "format": "uri"
+                    }
+                  }
+                },
+                "required": [
+                  "name_de",
+                  "name_en",
+                  "family",
+                  "source_type",
+                  "source_urls"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": [
+            "top",
+            "heart",
+            "base",
+            "unlayered"
+          ],
+          "additionalProperties": false
+        },
+        "note_gate": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "families": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "similar_to": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "score": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "source_count": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "score",
+              "source_count"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "url": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "uri"
+        },
+        "source_urls": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "format": "uri"
+          }
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "house",
+        "house_id",
+        "line",
+        "concentration",
+        "year",
+        "product_kind",
+        "gtins",
+        "notes",
+        "note_gate",
+        "families",
+        "similar_to",
+        "url",
+        "source_urls"
+      ],
+      "additionalProperties": false
+    },
+    "houses.csv": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "url": {
+          "type": "string",
+          "format": "uri"
+        },
+        "website": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "uri"
+        },
+        "perfume_count": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "url",
+        "website",
+        "perfume_count"
+      ],
+      "additionalProperties": false
+    },
+    "lines.csv": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "house": {
+          "type": "string"
+        },
+        "url": {
+          "type": "string",
+          "format": "uri"
+        },
+        "perfume_ids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "house",
+        "url",
+        "perfume_ids"
+      ],
+      "additionalProperties": false
+    },
+    "notes.csv": {
+      "type": "object",
+      "properties": {
+        "name_de": {
+          "type": "string"
+        },
+        "name_en": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "family": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "aliases": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "name_de",
+        "name_en",
+        "family",
+        "aliases"
+      ],
+      "additionalProperties": false
+    },
+    "gtins.csv": {
+      "type": "object",
+      "properties": {
+        "gtin": {
+          "type": "string",
+          "pattern": "^[0-9]{14}$"
+        },
+        "perfume_id": {
+          "type": "string"
+        },
+        "status": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "source_urls": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "format": "uri"
+          }
+        }
+      },
+      "required": [
+        "gtin",
+        "perfume_id",
+        "status",
+        "source_urls"
+      ],
+      "additionalProperties": false
+    },
+    "dupes.csv": {
+      "type": "object",
+      "properties": {
+        "original_id": {
+          "type": "string"
+        },
+        "alternative_id": {
+          "type": "string"
+        },
+        "score": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "band": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "youtube_count": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "reddit_count": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "claim_count": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "source_count": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "source_urls": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "format": "uri"
+          }
+        }
+      },
+      "required": [
+        "original_id",
+        "alternative_id",
+        "score",
+        "band",
+        "youtube_count",
+        "reddit_count",
+        "claim_count",
+        "source_count",
+        "source_urls"
+      ],
+      "additionalProperties": false
+    },
+    "offers_latest.csv": {
+      "type": "object",
+      "properties": {
+        "perfume_id": {
+          "type": "string"
+        },
+        "shop": {
+          "type": "string"
+        },
+        "price": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "currency": {
+          "type": "string"
+        },
+        "size_ml": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "availability": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "fetched_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "url": {
+          "type": "string",
+          "format": "uri"
+        }
+      },
+      "required": [
+        "perfume_id",
+        "shop",
+        "price",
+        "currency",
+        "size_ml",
+        "availability",
+        "fetched_at",
+        "url"
+      ],
+      "additionalProperties": false
+    },
+    "community.csv": {
+      "type": "object",
+      "properties": {
+        "perfume_id": {
+          "type": "string"
+        },
+        "platform": {
+          "enum": [
+            "youtube",
+            "reddit"
+          ],
+          "type": "string"
+        },
+        "url": {
+          "type": "string",
+          "format": "uri"
+        },
+        "title": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "date": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "channel": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "subreddit": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "views": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "score": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "comments": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "perfume_id",
+        "platform",
+        "url",
+        "title",
+        "date",
+        "channel",
+        "subreddit",
+        "views",
+        "score",
+        "comments"
+      ],
+      "additionalProperties": false
+    },
+    "releases.csv": {
+      "type": "object",
+      "properties": {
+        "perfume_id": {
+          "type": "string"
+        },
+        "date": {
+          "type": "string"
+        },
+        "basis": {
+          "type": "string"
+        },
+        "fetched_at": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "source_url": {
+          "type": "string",
+          "format": "uri"
+        }
+      },
+      "required": [
+        "perfume_id",
+        "date",
+        "basis",
+        "fetched_at",
+        "source_url"
+      ],
+      "additionalProperties": false
+    }
+  }
+}
