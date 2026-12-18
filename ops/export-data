@@ -323,7 +323,7 @@ def export(dest, data, manifest, commit):
                         while chunk := src.read(1024 * 1024):
                             zipped.write(chunk)
             if extension == "csv":
-                package["resources"].append(dict(name=name, path=path.name, format="csv", encoding="utf-8",
+                package["resources"].append(dict(name=name, profile="tabular-data-resource", path=path.name, format="csv", encoding="utf-8",
                     schema=dict(fields=[dict(name=k, type=(t[0] if isinstance(t, list) else t))
                                         for k, prop in schema["properties"].items() for t in [prop["type"]]])))
     coverage = [str(r["year"]) for r in data["perfumes"] if r["year"] is not None]
