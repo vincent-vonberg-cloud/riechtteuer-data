@@ -35,12 +35,19 @@ def fetch(url, **headers):
 
 
 def gh(path):
-    result = subprocess.run(["gh", "api", "--paginate", "--slurp", f"repos/{REPO}{path}"],
+    result = subprocess.run(["gh", "api", "--paginate", f"repos/{REPO}{path}"],
                             capture_output=True, text=True, timeout=45)
     if result.returncode:
         status = re.search(r"HTTP (\d{3})", result.stderr)
         raise RuntimeError("GitHub HTTP " + status[1] if status else "GitHub CLI failed")
-    pages = json.loads(result.stdout)
+    # gh 2.45 emits consecutive JSON documents for paginated responses.
+    decoder = json.JSONDecoder()
+    payload = result.stdout.lstrip()
+    pages = []
+    while payload:
+        page, end = decoder.raw_decode(payload)
+        pages.append(page)
+        payload = payload[end:].lstrip()
     if pages and isinstance(pages[0], list):
         return [item for page in pages for item in page]
     return pages[0] if pages else None
