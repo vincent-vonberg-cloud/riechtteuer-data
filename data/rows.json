@@ -1,18 +1,18 @@
 {
-  "version": "d-20261218-1507",
-  "source_commit": "63ed036ef6db5689dc1a994990c81d7e4e56fe39",
-  "as_of": "2026-12-18T15:07:12.866Z",
+  "version": "d-20261222-0240",
+  "source_commit": "eba9f4a2528f04d7b08e86d96a769933f3a35d3f",
+  "as_of": "2026-12-22T02:40:18.574Z",
   "temporal_coverage": "2008/2026",
   "counts": {
-    "perfumes": 48284,
-    "houses": 1478,
+    "perfumes": 45006,
+    "houses": 1450,
     "lines": 2447,
-    "notes": 454,
-    "gtins": 16184,
-    "dupes": 29102,
-    "offers_latest": 84974,
-    "community": 167437,
-    "releases": 1492
+    "notes": 445,
+    "gtins": 16171,
+    "dupes": 38425,
+    "offers_latest": 253611,
+    "community": 167228,
+    "releases": 1491
   },
   "files": [
     "community.csv",
