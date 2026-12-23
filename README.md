@@ -2,9 +2,9 @@
 classification: Public
 ---
 
-# Perfume dataset: 45,000 perfumes with notes, barcodes, prices and dupes
+# Perfume dataset: 82,000 perfumes with notes, barcodes, prices and dupes
 
-Open perfume database behind the German fragrance index [riechtteuer.com](https://riechtteuer.com/). It covers 45,006 perfumes from 1,450 houses, 16,171 barcodes (GTIN/EAN) and 38,425 pairs of an original and a cheaper alternative, with the YouTube videos and Reddit threads that name them. CSV and JSON Lines, no key. Counts are for release `d-20261222-0240` (22 December 2026).
+Open perfume database behind the German fragrance index [riechtteuer.com](https://riechtteuer.com/). It covers 82,495 perfumes, 16,904 barcode entries (GTIN/EAN) and 38,044 pairs of an original and a similar perfume, with the YouTube videos and Reddit threads that name them. CSV and JSON Lines, no key. Counts are for release `d-20261223-1052`.
 
 ## Ask it from an AI assistant
 
@@ -59,14 +59,14 @@ Tables are UTF-8 CSV, with JSON Lines also available for perfumes and gzip compa
 
 ## Updates and reproducibility
 
-The source store receives rolling snapshots. Each open-data release pins one source tag. The release date, counts and source version are in `data/rows.json`. Reproduce the first release with Python 3.12+ and Git:
+The source store receives rolling snapshots. Each open-data release pins one source tag. The release date, counts and source version are in `data/rows.json`. Reproduce a release with Python 3.12+ and Git:
 
 ```sh
 git fetch origin --tags
 ops/export-data --tag d-20261218-1507 --output /tmp/riechtteuer-d-20261218-1507
 ```
 
-The exporter uses the lexically latest local store tag when `--tag` is omitted. For subsequent updates, export into an empty directory, replace `data/` with the generated files, commit and push, and run `ops/publish-data`. Release asset URLs explicitly pinned to `open-data-<version>` remain reproducible. See [license](LICENSE) and [citation metadata](CITATION.cff).
+The exporter uses the lexically latest local store tag when `--tag` is omitted. The tables are attached to each release; the repository keeps only `rows.json`, the schema, the package description and the changelog. Release asset URLs explicitly pinned to `open-data-<version>` remain reproducible. See [license](LICENSE) and [citation metadata](CITATION.cff).
 
 ## Licence and citation
 

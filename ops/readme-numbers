@@ -1,0 +1,13 @@
+#!/usr/bin/env python3
+"""Write the counts of data/rows.json into README.md, so nobody types them by hand."""
+import json, re
+from pathlib import Path
+rows = json.loads(Path("data/rows.json").read_text()); c = rows["counts"]
+line = (f"It covers {c['perfumes']:,} perfumes, {c['gtins']:,} barcode entries (GTIN/EAN) and {c['dupes']:,} pairs of an original and a similar perfume, "
+        f"with the YouTube videos and Reddit threads that name them. CSV and JSON Lines, no key. Counts are for release `{rows['version']}`.")
+text = Path("README.md").read_text()
+new, n = re.subn(r"It covers [\d,]+ perfumes.*?Counts are for release `[^`]+`[^\n]*", lambda _: line, text)
+new, m = re.subn(r"# Perfume dataset: [\d,]+ perfumes", f"# Perfume dataset: {c['perfumes'] // 1000 * 1000:,} perfumes", new)
+if (n, m) != (1, 1): raise SystemExit("README counts not found")
+new = re.sub(r"open-data-d-\d{8}-\d{4}/data/rows\.json", f"open-data-{rows['version']}/data/rows.json", new)
+Path("README.md").write_text(new)

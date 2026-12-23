@@ -16,7 +16,7 @@ from urllib.parse import urlsplit, urlunsplit, parse_qs
 SITE = "https://riechtteuer.com"
 LICENSE = "https://creativecommons.org/licenses/by/4.0/"
 LAYERS = ("top", "heart", "base", "unlayered")
-SHARDS = ("details", "entities", "gtins", "alternatives", "evidence", "offers", "community", "feed-releases", "notes")
+SHARDS = ("catalogue", "details", "entities", "gtins", "alternatives", "evidence", "offers", "community", "feed-releases", "notes")
 TAG = re.compile(r"d-\d{8}-\d{4}")
 ID = re.compile(r"[a-zA-Z0-9._-]+")
 GTIN = re.compile(r"[0-9]{14}")
@@ -94,12 +94,12 @@ def resources(root, as_of):
         for file in sorted((root / "store" / name).rglob("*.json")):
             yield from json.loads(file.read_text())
 
-    details = {
-        r["id"]: r for r in rows("details")
-        if ID.fullmatch(r["id"]) and (r.get("product_kind") in
-            ("perfume", "perfume_oil", "body_mist", "body_spray", "hair_mist", "hair_body_mist")
-            or (r.get("product_kind") is None and r.get("type") == "duft"))
-    }
+    # The website's own list decides what is a perfume, so the download and the site always count the same.
+    listed = {r["id"]: r for r in rows("catalogue") if ID.fullmatch(r["id"])}
+    details = {r["id"]: {**r, **{k: listed[r["id"]][k] for k in ("name", "brand", "brand_slug", "page_url")}}
+               for r in rows("details") if r["id"] in listed}
+    if len(details) != len(listed):
+        raise SystemExit(f"{len(listed) - len(details)} listed perfumes have no details")
     urls = {r.get("page_url"): key for key, r in details.items()}
     houses = {}
     lines = {}
@@ -208,7 +208,7 @@ def resources(root, as_of):
                                          source_type=source_type, source_urls=links))
         perfumes.append(dict(
             id=key, name=row["name"], house=row["brand"], house_id=house, line=line_ids,
-            concentration=row["concentration"], year=year_value(row["year"]), product_kind=row["product_kind"],
+            concentration=row.get("concentration"), year=year_value(row.get("year")), product_kind=row.get("product_kind"),
             gtins=sorted(codes[key]), notes=notes, note_gate=row.get("note_gate"), families=row["family"],
             similar_to=sorted(similarities[key], key=lambda r: (-r["score"], r["id"])),
             url=url(row["page_url"]), source_urls=source_urls(row)))
