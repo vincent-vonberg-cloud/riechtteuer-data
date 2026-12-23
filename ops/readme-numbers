@@ -3,7 +3,7 @@
 import json, re
 from pathlib import Path
 rows = json.loads(Path("data/rows.json").read_text()); c = rows["counts"]
-line = (f"It covers {c['perfumes']:,} perfumes, {c['gtins']:,} barcode entries (GTIN/EAN) and {c['dupes']:,} pairs of an original and a similar perfume, "
+line = (f"It covers {c['perfumes']:,} perfumes, {c['houses']:,} houses, {c['barcodes']:,} barcodes (GTIN/EAN) and {c['dupes']:,} pairs of an original and a similar perfume, "
         f"with the YouTube videos and Reddit threads that name them. CSV and JSON Lines, no key. Counts are for release `{rows['version']}`.")
 text = Path("README.md").read_text()
 new, n = re.subn(r"It covers [\d,]+ perfumes.*?Counts are for release `[^`]+`[^\n]*", lambda _: line, text)
