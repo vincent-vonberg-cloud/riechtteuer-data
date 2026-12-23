@@ -1,18 +1,32 @@
-# Riechtteuer fragrance data
+---
+classification: Public
+---
 
-Open fragrance facts from the German perfume index [riechtteuer.com](https://riechtteuer.com/). Cite **riechtteuer.com, CC BY 4.0**, with the [release version](https://github.com/vincent-vonberg-cloud/riechtteuer-data/releases) you used. Keep source attribution when redistributing, including [Scento](https://github.com/Scento-com/perfume-dataset) where applicable, and indicate changes.
+# Perfume dataset: 45,000 perfumes with notes, barcodes, prices and dupes
+
+Open perfume database behind the German fragrance index [riechtteuer.com](https://riechtteuer.com/). It covers 45,006 perfumes from 1,450 houses, 16,171 barcodes (GTIN/EAN) and 38,425 pairs of an original and a cheaper alternative, with the YouTube videos and Reddit threads that name them. CSV and JSON Lines, no key. Counts are for release `d-20261222-0240` (22 December 2026).
+
+## Ask it from an AI assistant
+
+The same index is available as a public MCP server, without a key:
+
+```sh
+claude mcp add --transport http riechtteuer https://riechtteuer-mcp.vercel.app/mcp
+```
+
+Setup for ChatGPT, Cursor and curl: [riechtteuer.com/agents.html](https://riechtteuer.com/agents.html)
 
 ## Download
 
 ```sh
 curl -fLO https://github.com/vincent-vonberg-cloud/riechtteuer-data/releases/latest/download/perfumes.csv.gz
-curl -fsS https://cdn.jsdelivr.net/gh/vincent-vonberg-cloud/riechtteuer-data@open-data-d-20261218-1507/data/rows.json
 ```
 
 ```python
 import pandas as pd
 
-perfumes = pd.read_csv("perfumes.csv.gz", dtype={"id": "string"})
+perfumes = pd.read_csv("perfumes.csv.gz", dtype=str)
+print(perfumes[["name", "house", "concentration"]].head())
 ```
 
 ```sql
@@ -20,6 +34,10 @@ SELECT house, count(*) AS perfumes
 FROM read_csv('perfumes.csv.gz', header = true, all_varchar = true)
 GROUP BY house ORDER BY perfumes DESC LIMIT 10;
 ```
+
+## Which perfume is named most often as an alternative?
+
+One YouTube channel, Reddit account or comment section counts as one voice. The current ranking with prices is at [riechtteuer.com/magazin/parfum-dupes-liste.html](https://riechtteuer.com/magazin/parfum-dupes-liste.html). A voice shows that somebody compared two perfumes. It does not prove that they smell the same.
 
 ## Files
 
@@ -49,3 +67,7 @@ ops/export-data --tag d-20261218-1507 --output /tmp/riechtteuer-d-20261218-1507
 ```
 
 The exporter uses the lexically latest local store tag when `--tag` is omitted. For subsequent updates, export into an empty directory, replace `data/` with the generated files, commit and push, and run `ops/publish-data`. Release asset URLs explicitly pinned to `open-data-<version>` remain reproducible. See [license](LICENSE) and [citation metadata](CITATION.cff).
+
+## Licence and citation
+
+Cite **riechtteuer.com, CC BY 4.0**, with the [release version](https://github.com/vincent-vonberg-cloud/riechtteuer-data/releases) you used. Keep source attribution when redistributing, including [Scento](https://github.com/Scento-com/perfume-dataset) where applicable, and indicate changes. Barcode data contains information from [Open Beauty Facts](https://world.openbeautyfacts.org/data) under the ODbL 1.0.
