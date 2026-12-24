@@ -14,10 +14,7 @@
           "type": "string"
         },
         "house_id": {
-          "type": [
-            "string",
-            "null"
-          ]
+          "type": "string"
         },
         "line": {
           "type": "array",
@@ -326,10 +323,7 @@
           "type": "string"
         },
         "house_id": {
-          "type": [
-            "string",
-            "null"
-          ]
+          "type": "string"
         },
         "line": {
           "type": "array",
@@ -734,21 +728,9 @@
           "pattern": "^[0-9]{14}$"
         },
         "perfume_id": {
-          "type": [
-            "string",
-            "null"
-          ]
+          "type": "string"
         },
         "status": {
-          "type": [
-            "string",
-            "null"
-          ]
-        },
-        "quarantined": {
-          "type": "boolean"
-        },
-        "other_product": {
           "type": [
             "string",
             "null"
@@ -766,8 +748,6 @@
         "gtin",
         "perfume_id",
         "status",
-        "quarantined",
-        "other_product",
         "source_urls"
       ],
       "additionalProperties": false
