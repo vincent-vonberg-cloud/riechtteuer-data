@@ -2,7 +2,7 @@
   "profile": "tabular-data-package",
   "name": "riechtteuer-data",
   "title": "Riechtteuer fragrance facts",
-  "version": "d-20261224-1143",
+  "version": "d-20261222-0240",
   "licenses": [
     {
       "name": "CC-BY-4.0",
@@ -53,26 +53,6 @@
             "type": "integer"
           },
           {
-            "name": "perfumer",
-            "type": "string"
-          },
-          {
-            "name": "gender_label",
-            "type": "string"
-          },
-          {
-            "name": "ingredients",
-            "type": "array"
-          },
-          {
-            "name": "allergens",
-            "type": "array"
-          },
-          {
-            "name": "official_url",
-            "type": "string"
-          },
-          {
             "name": "product_kind",
             "type": "string"
           },
@@ -103,45 +83,6 @@
           {
             "name": "source_urls",
             "type": "array"
-          }
-        ]
-      }
-    },
-    {
-      "name": "facts",
-      "profile": "tabular-data-resource",
-      "path": "facts.csv",
-      "format": "csv",
-      "encoding": "utf-8",
-      "schema": {
-        "fields": [
-          {
-            "name": "perfume_id",
-            "type": "string"
-          },
-          {
-            "name": "field",
-            "type": "string"
-          },
-          {
-            "name": "value",
-            "type": "string"
-          },
-          {
-            "name": "status",
-            "type": "string"
-          },
-          {
-            "name": "shop",
-            "type": "string"
-          },
-          {
-            "name": "source_url",
-            "type": "string"
-          },
-          {
-            "name": "date",
-            "type": "string"
           }
         ]
       }
@@ -256,14 +197,6 @@
             "type": "string"
           },
           {
-            "name": "quarantined",
-            "type": "boolean"
-          },
-          {
-            "name": "other_product",
-            "type": "string"
-          },
-          {
             "name": "source_urls",
             "type": "array"
           }
@@ -347,10 +280,6 @@
           },
           {
             "name": "availability",
-            "type": "string"
-          },
-          {
-            "name": "shop_country",
             "type": "string"
           },
           {
