@@ -37,6 +37,39 @@
             "null"
           ]
         },
+        "perfumer": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "gender_label": {
+          "enum": [
+            "men",
+            "women",
+            "unisex",
+            null
+          ]
+        },
+        "ingredients": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "allergens": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "official_url": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "uri"
+        },
         "product_kind": {
           "type": [
             "string",
@@ -302,6 +335,11 @@
         "line",
         "concentration",
         "year",
+        "perfumer",
+        "gender_label",
+        "ingredients",
+        "allergens",
+        "official_url",
         "product_kind",
         "gtins",
         "notes",
@@ -349,6 +387,39 @@
             "null"
           ]
         },
+        "perfumer": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "gender_label": {
+          "enum": [
+            "men",
+            "women",
+            "unisex",
+            null
+          ]
+        },
+        "ingredients": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "allergens": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "official_url": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "uri"
+        },
         "product_kind": {
           "type": [
             "string",
@@ -614,6 +685,11 @@
         "line",
         "concentration",
         "year",
+        "perfumer",
+        "gender_label",
+        "ingredients",
+        "allergens",
+        "official_url",
         "product_kind",
         "gtins",
         "notes",
@@ -622,6 +698,57 @@
         "similar_to",
         "url",
         "source_urls"
+      ],
+      "additionalProperties": false
+    },
+    "facts.csv": {
+      "type": "object",
+      "properties": {
+        "perfume_id": {
+          "type": "string"
+        },
+        "field": {
+          "enum": [
+            "year",
+            "perfumer",
+            "gender_label",
+            "ingredients"
+          ],
+          "type": "string"
+        },
+        "value": {
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "maker",
+            "confirmed",
+            "single_source"
+          ],
+          "type": "string"
+        },
+        "shop": {
+          "type": "string"
+        },
+        "source_url": {
+          "type": "string",
+          "format": "uri"
+        },
+        "date": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "perfume_id",
+        "field",
+        "value",
+        "status",
+        "shop",
+        "source_url",
+        "date"
       ],
       "additionalProperties": false
     },
@@ -868,6 +995,12 @@
             "null"
           ]
         },
+        "shop_country": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
         "fetched_at": {
           "type": "string",
           "format": "date-time"
@@ -884,6 +1017,7 @@
         "currency",
         "size_ml",
         "availability",
+        "shop_country",
         "fetched_at",
         "url"
       ],
