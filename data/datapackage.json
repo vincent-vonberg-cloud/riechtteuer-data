@@ -2,7 +2,7 @@
   "profile": "tabular-data-package",
   "name": "riechtteuer-data",
   "title": "Riechtteuer fragrance facts",
-  "version": "d-20261223-1634",
+  "version": "d-20261222-0240",
   "licenses": [
     {
       "name": "CC-BY-4.0",
@@ -194,14 +194,6 @@
           },
           {
             "name": "status",
-            "type": "string"
-          },
-          {
-            "name": "quarantined",
-            "type": "boolean"
-          },
-          {
-            "name": "other_product",
             "type": "string"
           },
           {
