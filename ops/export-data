@@ -1,7 +1,6 @@
 #!/usr/bin/env python3
 """Export the facts in a tagged store snapshot using only the standard library."""
 import argparse
-import base64
 from collections import Counter, defaultdict
 import csv
 from datetime import datetime, timedelta
@@ -17,7 +16,7 @@ from urllib.parse import urlsplit, urlunsplit, parse_qs
 SITE = "https://riechtteuer.com"
 LICENSE = "https://creativecommons.org/licenses/by/4.0/"
 LAYERS = ("top", "heart", "base", "unlayered")
-SHARDS = ("catalogue", "details", "entities", "gtins", "alternatives", "evidence", "offers", "community", "feed-releases", "notes", "brand-index", "documents/packed-brand-index")
+SHARDS = ("details", "entities", "gtins", "alternatives", "evidence", "offers", "community", "feed-releases", "notes")
 TAG = re.compile(r"d-\d{8}-\d{4}")
 ID = re.compile(r"[a-zA-Z0-9._-]+")
 GTIN = re.compile(r"[0-9]{14}")
@@ -32,11 +31,7 @@ def dump(value):
     return json.dumps(value, ensure_ascii=False, separators=(",", ":"), allow_nan=False)
 
 
-EXCLUDED_SOURCE = re.compile(r"(?:^|\.)(?:allfragrances|fragrantica|parfumo|basenotes)\.[a-z.]+$", re.I)
-EXCLUDED_LABEL = re.compile(r"\b(?:allfragrances|fragrantica|parfumo|basenotes)\b", re.I)
-
-
-def url(value, *, include_excluded=False):
+def url(value):
     if not isinstance(value, str) or not value:
         return None
     if value.startswith("/") and not value.startswith("//"):
@@ -46,8 +41,6 @@ def url(value, *, include_excluded=False):
         return None
     host = parts.hostname.lower()
     if "." not in host or host.endswith((".local", ".internal")):
-        return None
-    if not include_excluded and EXCLUDED_SOURCE.search(host.rstrip(".")):
         return None
     query = ""
     if host in ("www.youtube.com", "youtube.com", "m.youtube.com") and parts.path == "/watch":
@@ -66,20 +59,20 @@ def url(value, *, include_excluded=False):
     return urlunsplit((parts.scheme, parts.netloc, parts.path, query, ""))
 
 
-def source_urls(row, *, include_excluded=False):
-    return sorted({clean for s in row.get("sources", []) if (clean := url(s.get("url"), include_excluded=include_excluded))})
+def source_urls(row):
+    return sorted({clean for s in row.get("sources", []) if (clean := url(s.get("url")))})
 
 
 def timestamp(value):
     try:
-        result = datetime.fromisoformat(re.sub(r"Z$", "+00:00", value))  # Python before 3.11 cannot read the Z and dropped every offer
+        result = datetime.fromisoformat(value)
         return result if result.tzinfo else None
     except (ValueError, TypeError):
         return None
 
 
 def public_label(value):
-    return value if isinstance(value, str) and not EMAIL.search(value) and not EXCLUDED_LABEL.search(value) else None
+    return value if isinstance(value, str) and not EMAIL.search(value) else None
 
 
 def year_value(value):
@@ -96,66 +89,17 @@ def number(value):
     return value if type(value) in (int, float) and value >= 0 else None
 
 
-# The original 26 fragrance allergens of Regulation (EC) 1223/2009, Annex III, entries 67 to 92. Same list as build/lib/record-facts.mjs.
-ALLERGENS = {"amyl cinnamal": "", "benzyl alcohol": "", "cinnamyl alcohol": "", "citral": "", "eugenol": "", "hydroxycitronellal": "", "isoeugenol": "",
-             "amylcinnamyl alcohol": "amyl cinnamyl alcohol", "benzyl salicylate": "", "cinnamal": "", "coumarin": "coumarine", "geraniol": "",
-             "hydroxyisohexyl 3 cyclohexene carboxaldehyde": "lyral", "anise alcohol": "anisyl alcohol", "benzyl cinnamate": "", "farnesol": "",
-             "butylphenyl methylpropional": "lilial", "linalool": "", "benzyl benzoate": "", "citronellol": "", "hexyl cinnamal": "hexylcinnamal",
-             "limonene": "d limonene", "methyl 2 octynoate": "", "alpha isomethyl ionone": "", "evernia prunastri extract": "evernia prunastri oakmoss extract",
-             "evernia furfuracea extract": "evernia furfuracea treemoss extract"}
-KNOWN = {name: name for name in ALLERGENS} | {other: name for name, other in ALLERGENS.items() if other}
-
-def allergens(entries):
-    plain = lambda text: re.sub(r"[^a-z0-9]+", " ", text.lower()).strip()
-    return sorted({hit for entry in entries or [] if (hit := KNOWN.get(plain(entry)) or KNOWN.get(plain(re.sub(r"\(.*?\)", "", entry))))})
-
-# One row per value and source shop: what is confirmed, what the maker says, and what only one shop says.
-FACTS = {"year": ("year_sources", None), "perfumer": ("perfumer_sources", None), "gender_label": ("gender_sources", "gender_basis"), "ingredients": ("ingredients_sources", "ingredients_basis")}
-def facts(key, row):
-    for field, (sources, basis) in FACTS.items():
-        value = row.get(field)
-        if value:
-            text = "; ".join(value) if isinstance(value, list) else str(value)
-            for source in row.get(sources) or []:
-                if address := url(source.get("url")):
-                    yield dict(perfume_id=key, field=field, value=text, status="maker" if basis and row.get(basis) == "maker" else "confirmed",
-                               shop=urlsplit(address).hostname, source_url=address, date=source.get("date"))
-    for field, claim in sorted((row.get("claims") or {}).items()):
-        if field in FACTS and (address := url(claim.get("url"))):
-            value = claim["value"]
-            yield dict(perfume_id=key, field=field, value="; ".join(value) if isinstance(value, list) else str(value), status="single_source",
-                       shop=claim.get("shop") or urlsplit(address).hostname, source_url=address, date=claim.get("date"))
-
-COUNTRIES = dict(ca="CA", uk="GB", au="AU", nz="NZ", ae="AE", tr="TR", ro="RO", dk="DK", se="SE", no="NO", pl="PL", cz="CZ", hu="HU", ch="CH", ng="NG", us="US", mx="MX", sg="SG", za="ZA", pk="PK", ph="PH", br="BR", cl="CL", cr="CR",
-                 my="MY", il="IL", hk="HK", kw="KW", qa="QA", bh="BH", lk="LK", bd="BD", ke="KE", pe="PE", ar="AR", de="DE", at="AT", fr="FR", it="IT", es="ES", nl="NL", be="BE", pt="PT", ie="IE", gr="GR", fi="FI", bg="BG", hr="HR", sk="SK", si="SI", lt="LT", lv="LV", ee="EE")
-def country(address):
-    """Only what the shop's address shows. A .com shop has no stated country."""
-    return COUNTRIES.get(urlsplit(address).hostname.rsplit(".", 1)[-1])
-
-def resources(root, as_of, without=()):
-    def talk():
-        entry = json.loads((root / "manifest.json").read_text()).get("talk")
-        if not entry:
-            return
-        # Beside this store, or kept on mini-1 for the version the manifest entry names (scripts/price-update/night.sh).
-        homes = (root, root.resolve().parent.parent / "talk" / str(entry["version"]))
-        home = next((p for p in homes if (p / "talk" / "index.json").exists()), None)
-        if home is None:
-            raise SystemExit("The lists of videos and threads of " + str(entry["version"]) + " are missing")
-        for files in json.loads((home / "talk" / "index.json").read_text())["files"].values():
-            for part in files:
-                yield from json.loads((home / part["file"]).read_text())
-
+def resources(root, as_of):
     def rows(name):
         for file in sorted((root / "store" / name).rglob("*.json")):
             yield from json.loads(file.read_text())
 
-    # The website's own list decides what is a perfume, so the download and the site always count the same.
-    listed = {r["id"]: r for r in rows("catalogue") if ID.fullmatch(r["id"])}
-    details = {r["id"]: {**r, **{k: listed[r["id"]][k] for k in ("name", "brand", "brand_slug", "page_url")}}
-               for r in rows("details") if r["id"] in listed}
-    if len(details) != len(listed):
-        raise SystemExit(f"{len(listed) - len(details)} listed perfumes have no details")
+    details = {
+        r["id"]: r for r in rows("details")
+        if ID.fullmatch(r["id"]) and (r.get("product_kind") in
+            ("perfume", "perfume_oil", "body_mist", "body_spray", "hair_mist", "hair_body_mist")
+            or (r.get("product_kind") is None and r.get("type") == "duft"))
+    }
     urls = {r.get("page_url"): key for key, r in details.items()}
     houses = {}
     lines = {}
@@ -171,34 +115,22 @@ def resources(root, as_of, without=()):
                                house=row.get("house") or route.split("/linie/")[0] + ".html", url=url(route),
                                perfume_ids=sorted({urls[m["url"]] for m in row.get("members", []) if m["url"] in urls}))
 
-    # The same directory that the website counts: every house once, with its reviewed spelling.
-    packed = b"".join(base64.b64decode(r["bytes"]) for r in rows("documents/packed-brand-index"))
-    directory = {r["slug"]: r["name"] for r in [*rows("brand-index"), *(json.loads(gzip.decompress(packed)) if packed else [])]}
-
     codes = defaultdict(set)
     gtins = []
-    register = {r["id"]: r for r in rows("details")}
     for row in rows("gtins"):
         code = row.get("gtin14")
-        if not isinstance(code, str) or not GTIN.fullmatch(code):
+        if row.get("quarantined") or not isinstance(code, str) or not GTIN.fullmatch(code):
             continue
-        base = dict(gtin=code, status=row.get("status"), quarantined=bool(row.get("quarantined")), source_urls=source_urls(row))
-        linked = sorted(set(row["product_ids"]) & details.keys())
-        for key in linked:
-            gtins.append(dict(base, perfume_id=key, other_product=None))
-            if not row.get("quarantined"):
-                codes[key].add(code)
-        if not linked:
-            # The register also knows gift sets, candles and the like. They keep their code and name, without a perfume.
-            other = next((register[key] for key in row["product_ids"] if key in register), None)
-            gtins.append(dict(base, perfume_id=None, other_product=other and other["brand"] + " " + other["name"]))
+        for key in sorted(set(row["product_ids"]) & details.keys()):
+            gtins.append(dict(gtin=code, perfume_id=key, status=row.get("status"),
+                              source_urls=source_urls(row)))
+            codes[key].add(code)
 
     similarities = defaultdict(list)
     pair_sources = defaultdict(set)
     community = {}
     direct_community = []
-    # The folder talk holds the whole list where a perfume has more videos and threads than its page shows.
-    for entry in (*rows("community"), *talk()):
+    for entry in rows("community"):
         if entry["id"] in details:
             for key, platform in (("videos", "youtube"), ("threads", "reddit")):
                 for item in entry[key]:
@@ -214,12 +146,12 @@ def resources(root, as_of, without=()):
             comments=count(item.get("comments")))
     for row in rows("evidence"):
         original, alternative = row["original"], row["alternative"]
-        all_links = source_urls(row, include_excluded=True)
-        pair_sources[original, alternative].update(all_links)
+        links = source_urls(row)
+        pair_sources[original, alternative].update(links)
         platform = row.get("kind")
         if platform not in ("youtube", "reddit"):
             continue
-        for address in all_links:
+        for address in links:
             if not (address.startswith("https://www.youtube.com/watch?v=") if platform == "youtube"
                     else address.startswith("https://www.reddit.com/r/")):
                 continue
@@ -233,19 +165,11 @@ def resources(root, as_of, without=()):
                     views=count(row.get("views")), score=None, comments=None))
 
     dupes = []
-    dropped = Counter()
     for row in rows("alternatives"):
         a, b = row["original"], row["alternative"]
         if a not in details or b not in details or a == b or number(row.get("score")) is None:
             continue
-        links = sorted(set(source_urls(row, include_excluded=True)) | pair_sources[a, b])
-        kept = [link for link in links if url(link) and not any(
-            host == urlsplit(link).hostname or urlsplit(link).hostname.endswith("." + host) for host in without)]
-        dropped["links"] += len(links) - len(kept)
-        if links and not kept:
-            dropped["rows"] += 1
-            continue
-        links = kept
+        links = sorted(set(source_urls(row)) | pair_sources[a, b])
         dupes.append(dict(original_id=a, alternative_id=b, score=row["score"], band=row.get("band"),
                           youtube_count=count(row.get("youtube_count")), reddit_count=count(row.get("reddit_count")),
                           claim_count=count(row.get("claim_count")), source_count=len(links), source_urls=links))
@@ -255,11 +179,10 @@ def resources(root, as_of, without=()):
     note_variants = defaultdict(Counter)
     perfumes = []
     for key, row in sorted(details.items()):
-        house = "/marke/" + row["brand_slug"] + ".html" if row["brand_slug"] in directory else None
-        if house:
-            known = houses.setdefault(house, dict(id=house, url=url(house), website=None, perfume_count=0))
-            known["name"] = directory[row["brand_slug"]]
-            known["perfume_count"] += 1
+        house = row.get("house") or "/marke/" + row["brand_slug"] + ".html"
+        if house not in houses:
+            houses[house] = dict(id=house, name=row["brand"], url=url(house), website=None, perfume_count=0)
+        houses[house]["perfume_count"] += 1
         line_ids = sorted({r["url"] for r in row.get("lines", []) if r["url"] in lines})
         for line_id in line_ids:
             lines[line_id]["perfume_ids"].append(key)
@@ -285,9 +208,7 @@ def resources(root, as_of, without=()):
                                          source_type=source_type, source_urls=links))
         perfumes.append(dict(
             id=key, name=row["name"], house=row["brand"], house_id=house, line=line_ids,
-            concentration=row.get("concentration"), year=year_value(row.get("year")), perfumer=row.get("perfumer"),
-            gender_label=row.get("gender_label"), ingredients=row.get("ingredients") or [], allergens=allergens(row.get("ingredients")),
-            official_url=url(row.get("official_url")), product_kind=row.get("product_kind"),
+            concentration=row["concentration"], year=year_value(row["year"]), product_kind=row["product_kind"],
             gtins=sorted(codes[key]), notes=notes, note_gate=row.get("note_gate"), families=row["family"],
             similar_to=sorted(similarities[key], key=lambda r: (-r["score"], r["id"])),
             url=url(row["page_url"]), source_urls=source_urls(row)))
@@ -313,7 +234,7 @@ def resources(root, as_of, without=()):
         index = (key, shop, address, row["currency"], size if size is not None else -1)
         if index not in offers or fetched > timestamp(offers[index]["fetched_at"]):
             offers[index] = dict(perfume_id=key, shop=shop, price=row["price"], currency=row["currency"],
-                                 size_ml=size, availability=row.get("availability"), shop_country=country(address),
+                                 size_ml=size, availability=row.get("availability"),
                                  fetched_at=row["fetched_at"], url=address)
     releases = []
     for row in rows("feed-releases"):
@@ -321,15 +242,12 @@ def resources(root, as_of, without=()):
         if row["product_id"] in details and address:
             releases.append(dict(perfume_id=row["product_id"], date=row["date"], basis=row["basis"],
                                  fetched_at=row["fetched_at"], source_url=address))
-    if without:
-        print(json.dumps(dict(without=list(without), dropped_links=dropped["links"], dropped_rows=dropped["rows"], kept_rows=len(dupes))))
     return {
         "perfumes": perfumes,
-        "facts": [fact for key, row in sorted(details.items()) for fact in facts(key, row)],
         "houses": [r for _, r in sorted(houses.items()) if r["perfume_count"]],
         "lines": [r for _, r in sorted(lines.items()) if r["perfume_ids"]],
         "notes": notes,
-        "gtins": sorted(gtins, key=lambda r: (r["gtin"], r["perfume_id"] or "")),
+        "gtins": sorted(gtins, key=lambda r: (r["gtin"], r["perfume_id"])),
         "dupes": sorted(dupes, key=lambda r: (r["original_id"], r["alternative_id"])),
         "offers_latest": [r for _, r in sorted(offers.items())],
         "community": [r for _, r in sorted(community.items())],
@@ -360,19 +278,17 @@ URLS = array(WEB)
 CODE = dict(type="string", pattern="^[0-9]{14}$")
 NOTE = obj(name_de=TEXT, name_en=STR, family=STR, source_type=STR, source_urls=URLS)
 SCHEMAS = {
-    "perfumes": obj(id=TEXT, name=TEXT, house=TEXT, house_id=STR, line=STRINGS, concentration=STR,
-                   year=INT, perfumer=STR, gender_label=dict(enum=["men", "women", "unisex", None]), ingredients=STRINGS, allergens=STRINGS, official_url=WEB_NULL, product_kind=STR, gtins=array(CODE), notes=obj(**{k: array(NOTE) for k in LAYERS}),
+    "perfumes": obj(id=TEXT, name=TEXT, house=TEXT, house_id=TEXT, line=STRINGS, concentration=STR,
+                   year=INT, product_kind=STR, gtins=array(CODE), notes=obj(**{k: array(NOTE) for k in LAYERS}),
                    note_gate=STR, families=STRINGS, similar_to=array(obj(id=TEXT, score=NUM, source_count=INT)),
                    url=WEB_NULL, source_urls=URLS),
-    "facts": obj(perfume_id=TEXT, field=dict(enum=list(FACTS), type="string"), value=TEXT, status=dict(enum=["maker", "confirmed", "single_source"], type="string"),
-                 shop=TEXT, source_url=WEB, date=STR),
     "houses": obj(id=TEXT, name=TEXT, url=WEB, website=WEB_NULL, perfume_count=INT),
     "lines": obj(id=TEXT, name=TEXT, house=TEXT, url=WEB, perfume_ids=STRINGS),
     "notes": obj(name_de=TEXT, name_en=STR, family=STR, aliases=STRINGS),
-    "gtins": obj(gtin=CODE, perfume_id=STR, status=STR, quarantined=dict(type="boolean"), other_product=STR, source_urls=URLS),
+    "gtins": obj(gtin=CODE, perfume_id=TEXT, status=STR, source_urls=URLS),
     "dupes": obj(original_id=TEXT, alternative_id=TEXT, score=NUM, band=STR, youtube_count=INT,
                  reddit_count=INT, claim_count=INT, source_count=INT, source_urls=URLS),
-    "offers_latest": obj(perfume_id=TEXT, shop=TEXT, price=NUM, currency=TEXT, size_ml=NUM, availability=STR, shop_country=STR,
+    "offers_latest": obj(perfume_id=TEXT, shop=TEXT, price=NUM, currency=TEXT, size_ml=NUM, availability=STR,
                          fetched_at=dict(type="string", format="date-time"), url=WEB),
     "community": obj(perfume_id=TEXT, platform=dict(enum=["youtube", "reddit"], type="string"),
                      url=WEB, title=STR, date=STR, channel=STR, subreddit=STR, views=INT, score=INT, comments=INT),
@@ -385,8 +301,7 @@ def export(dest, data, manifest, commit):
     schemas = {}
     package = dict(profile="tabular-data-package", name="riechtteuer-data", title="Riechtteuer fragrance facts",
                    version=manifest["version"], licenses=[dict(name="CC-BY-4.0", path=LICENSE)],
-                   sources=[dict(title=public_label(a["name"]), path=address) for a in manifest.get("attribution", [])
-                            if (address := url(a["url"])) and public_label(a["name"])],
+                   sources=[dict(title=a["name"], path=a["url"]) for a in manifest.get("attribution", [])],
                    resources=[])
     for name, rows in data.items():
         schema = SCHEMAS[name]
@@ -410,16 +325,12 @@ def export(dest, data, manifest, commit):
             if extension == "csv":
                 package["resources"].append(dict(name=name, profile="tabular-data-resource", path=path.name, format="csv", encoding="utf-8",
                     schema=dict(fields=[dict(name=k, type=(t[0] if isinstance(t, list) else t))
-                                        for k, prop in schema["properties"].items() for t in [prop.get("type", "string")]])))
+                                        for k, prop in schema["properties"].items() for t in [prop["type"]]])))
     coverage = [str(r["year"]) for r in data["perfumes"] if r["year"] is not None]
     coverage.extend(r["date"][:4] for name in ("community", "releases") for r in data[name]
                     if isinstance(r["date"], str) and re.match(r"^\d{4}-", r["date"]))
     last_year = manifest["generated_at"][:4]
     counts = {name: len(rows) for name, rows in data.items()}
-    # Two numbers the website states as well. Prices end hour by hour, so this one belongs to the moment in "as_of".
-    counts["barcodes"] = len({row["gtin"] for row in data["gtins"]})
-    if (manifest.get("priced_perfumes") or {}).get("at") == manifest["generated_at"]:
-        counts["priced_perfumes"] = manifest["priced_perfumes"]["count"]
     summary = dict(version=manifest["version"], source_commit=commit, as_of=manifest["generated_at"],
                    temporal_coverage=f"{min(coverage)}/{last_year}" if coverage else last_year,
                    counts=counts, files=sorted(p.name for p in dest.iterdir()) +
@@ -430,7 +341,7 @@ def export(dest, data, manifest, commit):
     }.items():
         (dest / file).write_text(json.dumps(value, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     changelog = ["# Dataset changelog", f"## {manifest['version']}", f"Snapshot cutoff: {manifest['generated_at']}.",
-                 "Store commit: " + (commit or "not released") + ".", *[f"- {name}: {total:,}" for name, total in counts.items()]]
+                 "Store commit: " + commit + ".", *[f"- {name}: {total:,}" for name, total in counts.items()]]
     (dest / "CHANGELOG.md").write_text("\n\n".join(changelog) + "\n", encoding="utf-8")
 
 
@@ -438,16 +349,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--tag", help="Defaults to the newest local d-YYYYMMDD-HHMM tag.")
     parser.add_argument("--output", type=Path, default=Path("data"), help="A new or empty output directory.")
-    parser.add_argument("--store", type=Path, help="Read this unpacked store instead of the Git tag.")
-    parser.add_argument("--without", action="append", default=[], help="Leave out links to this host in dupes.csv, and rows without another source. Repeat for multiple hosts.")
-    parser.add_argument("--commit", help="With --store: the commit of its tag.")
     args = parser.parse_args()
-    if args.store:
-        if args.output.exists() and any(args.output.iterdir()):
-            parser.error("output directory is not empty")
-        manifest = json.loads((args.store / "manifest.json").read_text())
-        export(args.output, resources(args.store, timestamp(manifest["generated_at"]), args.without), manifest, args.commit)
-        return
     tag = args.tag or max(t for t in git("tag", "--list", "d-*").splitlines() if TAG.fullmatch(t))
     if not TAG.fullmatch(tag):
         parser.error("expected a d-YYYYMMDD-HHMM tag")
@@ -456,12 +358,6 @@ def main():
         parser.error("output directory must be empty")
     with tempfile.TemporaryDirectory(prefix="riechtteuer-export-", dir="/scratch" if Path("/scratch").is_dir() else None) as tmp:
         root = Path(tmp)
-        # The whole list of videos and threads lies in the version its manifest entry names, which may be an older one.
-        entry = json.loads(git("show", f"{commit}:manifest.json")).get("talk")
-        if entry and TAG.fullmatch(entry["version"]):
-            (root / "talk").mkdir()
-            for name in git("ls-tree", "--name-only", f"refs/tags/{entry['version']}^{{commit}}", "talk/").splitlines():
-                (root / name).write_text(git("show", f"refs/tags/{entry['version']}^{{commit}}:{name}"))
         with subprocess.Popen(["git", "archive", commit, "manifest.json", *(f"store/{k}" for k in SHARDS)],
                               stdout=subprocess.PIPE) as archive:
             with tarfile.open(fileobj=archive.stdout, mode="r|") as tar:
@@ -471,7 +367,7 @@ def main():
         manifest = json.loads((root / "manifest.json").read_text())
         if manifest["version"] != tag:
             raise SystemExit(f"Tag and manifest disagree: {tag}, {manifest['version']}")
-        data = resources(root, timestamp(manifest["generated_at"]), args.without)
+        data = resources(root, timestamp(manifest["generated_at"]))
         export(args.output, data, manifest, commit)
 
 
