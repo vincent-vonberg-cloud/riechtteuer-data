@@ -4,7 +4,7 @@ classification: Public
 
 # Perfume dataset: 82,000 perfumes with notes, barcodes, prices and dupes
 
-Open perfume database behind the German fragrance index [riechtteuer.com](https://riechtteuer.com/). It covers 82,524 perfumes, 3,140 houses, 17,924 barcodes (GTIN/EAN) and 38,044 pairs of an original and a similar perfume, with the YouTube videos and Reddit threads that name them. CSV and JSON Lines, no key. Counts are for release `d-20261224-1300`.
+Open perfume database behind the German fragrance index [riechtteuer.com](https://riechtteuer.com/). It covers 82,524 perfumes, 3,140 houses, 17,924 barcodes (GTIN/EAN) and 38,044 pairs of an original and a similar perfume, with the YouTube videos and Reddit threads that name them. CSV and JSON Lines, no key. Counts are for release `d-20261225-0519`.
 
 ## Ask it from an AI assistant
 
