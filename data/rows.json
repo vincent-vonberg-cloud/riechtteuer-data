@@ -1,6 +1,6 @@
 {
-  "version": "d-20261225-0519",
-  "source_commit": "a876d7057d835a36b6fd8c6f55976dbe3529c3d9",
+  "version": "d-20261227-1248",
+  "source_commit": "156314f1d686cba85ca917ffc8db335bd6be6823",
   "as_of": "2026-12-25T05:19:00.000Z",
   "temporal_coverage": "1919/2026",
   "counts": {
@@ -10,7 +10,7 @@
     "lines": 2414,
     "notes": 909,
     "gtins": 18240,
-    "dupes": 38044,
+    "dupes": 12880,
     "offers_latest": 343785,
     "community": 348904,
     "releases": 1463,

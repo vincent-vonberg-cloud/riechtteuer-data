@@ -1,10 +1,10 @@
 # Dataset changelog
 
-## d-20261225-0519
+## d-20261227-1248
 
 Snapshot cutoff: 2026-12-25T05:19:00.000Z.
 
-Store commit: a876d7057d835a36b6fd8c6f55976dbe3529c3d9.
+Store commit: 156314f1d686cba85ca917ffc8db335bd6be6823.
 
 - perfumes: 82,524
 
@@ -18,7 +18,7 @@ Store commit: a876d7057d835a36b6fd8c6f55976dbe3529c3d9.
 
 - gtins: 18,240
 
-- dupes: 38,044
+- dupes: 12,880
 
 - offers_latest: 343,785
 
