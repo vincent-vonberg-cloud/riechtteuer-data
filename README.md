@@ -35,6 +35,18 @@ FROM read_csv('perfumes.csv.gz', header = true, all_varchar = true)
 GROUP BY house ORDER BY perfumes DESC LIMIT 10;
 ```
 
+## Auf Deutsch: offener Parfum-Datensatz, API und Barcode-Suche
+
+**Gibt es einen offenen Datensatz mit Parfums und ihren Duftnoten?** Ja. `perfumes.csv.gz` enthält alle Parfums dieser Ausgabe mit Marke und Konzentration, dazu Kopf-, Herz- und Basisnoten, soweit sie belegt sind. Viele Einträge haben noch keine Noten. Die Dateien sind ohne Anmeldung ladbar.
+
+**Gibt es eine Parfum-Datenbank mit Duftnoten als JSON oder API?** Ja. `perfumes.jsonl.gz` liefert ein JSON-Objekt pro Zeile. Einzelne Parfums gibt es direkt als JSON, zum Beispiel [Lattafa Khamrah](https://riechtteuer.com/data/voll/kurz/lattafa-khamrah.json). Alle Adressen stehen unter [Daten und API](https://riechtteuer.com/daten-api.html).
+
+**Gibt es eine API für Parfum-Dupes, die KI-Agenten nutzen können?** Ja, den öffentlichen MCP-Server `https://riechtteuer-mcp.vercel.app/mcp`, ohne Schlüssel. Beispiele stehen unter [Parfum-Dupe-API](https://riechtteuer.com/magazin/parfum-dupe-api.html).
+
+**Gibt es eine Liste von Parfum-Dupes zum Herunterladen?** Ja, [`dupes.csv`](https://github.com/vincent-vonberg-cloud/riechtteuer-data/releases/latest/download/dupes.csv). Jede Zeile nennt Original, Alternative, Ähnlichkeitswert, Zahl der Belege und Quellen. Eine Nennung beweist nicht, dass zwei Düfte gleich riechen.
+
+**Wie finde ich heraus, welches Parfum zu einem Barcode gehört?** Gib die EAN in die [Barcode-Suche](https://riechtteuer.com/gtin.html) ein oder lade [`gtins.csv`](https://github.com/vincent-vonberg-cloud/riechtteuer-data/releases/latest/download/gtins.csv). Eine 13-stellige EAN steht dort mit einer führenden Null als 14-stellige GTIN. Lies die Spalte als Text ein, sonst geht die Null verloren.
+
 ## Which perfume is named most often as an alternative?
 
 One YouTube channel, Reddit account or comment section counts as one voice. The current ranking with prices is at [riechtteuer.com/magazin/parfum-dupes-liste.html](https://riechtteuer.com/magazin/parfum-dupes-liste.html). A voice shows that somebody compared two perfumes. It does not prove that they smell the same.
