@@ -1,31 +1,25 @@
 # Dataset changelog
 
-## d-20261228-0523
+## d-20261222-0240
 
-Snapshot cutoff: 2026-12-28T05:23:00.000Z.
+Snapshot cutoff: 2026-12-22T02:40:18.574Z.
 
-Store commit: 21752f3d422601be839f4e07df57fb3bdf3c436a.
+Store commit: eba9f4a2528f04d7b08e86d96a769933f3a35d3f.
 
-- perfumes: 82,524
+- perfumes: 45,006
 
-- facts: 13,034
+- houses: 1,450
 
-- houses: 3,140
+- lines: 2,447
 
-- lines: 2,414
+- notes: 445
 
-- notes: 909
+- gtins: 16,171
 
-- gtins: 18,240
+- dupes: 38,425
 
-- dupes: 12,880
+- offers_latest: 253,611
 
-- offers_latest: 342,894
+- community: 167,228
 
-- community: 348,904
-
-- releases: 1,463
-
-- barcodes: 17,924
-
-- priced_perfumes: 16,647
+- releases: 1,491

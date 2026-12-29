@@ -5,8 +5,6 @@ repo=vincent-vonberg-cloud/riechtteuer-data
 version=$(python3 -c 'import json; print(json.load(open("data/rows.json"))["version"])')
 tag=open-data-$version
 commit=$(git rev-parse HEAD)
-files=${1:?Usage: ops/publish-data EXPORT_DIR}
-cmp "$files/rows.json" data/rows.json
 test -z "$(git status --porcelain -- data)"
 git merge-base --is-ancestor "$commit" "$(git ls-remote origin refs/heads/main | cut -f1)"
 if gh release view "$tag" --repo "$repo" >/dev/null 2>&1; then
@@ -14,4 +12,4 @@ if gh release view "$tag" --repo "$repo" >/dev/null 2>&1; then
   exit 0
 fi
 gh release create "$tag" --repo "$repo" --target "$commit" --latest \
-  --title "Riechtteuer open data $version" --notes-file data/CHANGELOG.md "$files"/*
+  --title "Riechtteuer open data $version" --notes-file data/CHANGELOG.md data/*
